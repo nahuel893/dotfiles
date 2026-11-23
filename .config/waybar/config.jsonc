@@ -151,24 +151,11 @@
         "on-click-right": "kitty --class nmtui -e nmtui"
     },
     "clock": {
-        "format": " {:%H:%M}",
-        "format-alt": " {:%a %d %b %Y}",
-        "tooltip-format": "<tt>{calendar}</tt>",
-        "calendar": {
-            "mode": "month",
-            "mode-mon-col": 3,
-            "on-scroll": 1,
-            "format": {
-                "months": "<b>{}</b>",
-                "today": "<b><u>{}</u></b>",
-                "weekdays": "<span color='#888888'><b>{}</b></span>"
-            }
-        },
-        "actions": {
-            "on-click-right": "mode",
-            "on-scroll-up": "shift_up",
-            "on-scroll-down": "shift_down"
-        }
+        "format": " {:%H:%M}",
+        "format-alt": " {:%a %d %b %Y}",
+        "format-alt-click": "click-right",
+        "tooltip-format": "{:%A, %d de %B de %Y}",
+        "on-click": "$HOME/dotfiles/scripts/calendar-popup.py toggle"
     },
     "tray": {
         "icon-size": 16,
