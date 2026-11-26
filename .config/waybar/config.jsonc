@@ -17,6 +17,7 @@
         "custom/claude",
         "cpu",
         "memory",
+        "disk",
         "temperature",
         "backlight",
         "backlight/slider",
@@ -66,14 +67,25 @@
     "cpu": {
         "format": " {usage}%",
         "interval": 2,
-        "tooltip": true
+        "tooltip": true,
+        "on-click": "$HOME/dotfiles/scripts/sys-panel.py cpu"
     },
     "memory": {
         "format": " {percentage}%",
         "interval": 2,
-        "tooltip-format": "{used:0.1f}GB / {total:0.1f}GB"
+        "tooltip-format": "{used:0.1f}GB / {total:0.1f}GB",
+        "on-click": "$HOME/dotfiles/scripts/sys-panel.py memory"
+    },
+    "disk": {
+        "format": " {percentage_used}%",
+        "path": "/",
+        "interval": 30,
+        "tooltip-format": "{path}: {used} / {total} ({free} libres)",
+        "on-click": "$HOME/dotfiles/scripts/sys-panel.py disk"
     },
     "temperature": {
+        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+        "input-filename": "temp1_input",
         "critical-threshold": 80,
         "interval": 2,
         "format": "{icon} {temperatureC}°C",
@@ -82,7 +94,8 @@
             "",
             "",
             ""
-        ]
+        ],
+        "on-click": "$HOME/dotfiles/scripts/sys-panel.py temperature"
     },
     "backlight": {
         "format": " {percent}%",
@@ -147,7 +160,8 @@
         "format-ethernet": " {ipaddr}",
         "format-disconnected": " offline",
         "tooltip-format": "{ifname}: {ipaddr}/{cidr}\n↑ {bandwidthUpBits}\n↓ {bandwidthDownBits}",
-        "on-click": "$HOME/dotfiles/scripts/wifi-menu.sh",
+        "on-click": "$HOME/dotfiles/scripts/sys-panel.py network",
+        "on-click-middle": "$HOME/dotfiles/scripts/wifi-menu.sh",
         "on-click-right": "kitty --class nmtui -e nmtui"
     },
     "clock": {

@@ -384,6 +384,21 @@ Se ejecuta al inicio de sesión vía `exec-once` en `hyprland.conf` y manualment
 6. Genera `~/.config/hypr/hyprpaper.conf` con formato de bloques 0.8.x
 7. Lanza `hyprpaper` con `exec` (reemplaza el proceso del script)
 
+### `scripts/sys-panel.py` y `scripts/calendar-popup.py` — Paneles flotantes de la barra
+
+Cada módulo de Waybar abre con clic izquierdo su propio panel flotante (GTK4 + `gtk4-layer-shell`, Python), anclado arriba a la derecha bajo la barra. Los colores salen de `~/.config/waybar/colors.css`, así que siguen el tema activo. Se cierran con `Esc`, `q`, un clic afuera o volviendo a ejecutar el mismo comando (toggle). Solo hay un panel abierto a la vez.
+
+| Módulo | Comando | Muestra |
+|--------|---------|---------|
+| `cpu` | `sys-panel.py cpu` | % total y por núcleo con frecuencia, gráfico, load, ctx/irq por segundo, procesos por CPU |
+| `memory` | `sys-panel.py memory` | usada/disponible/caché/buffers/libre, swap in/out, gráfico, procesos por memoria |
+| `disk` | `sys-panel.py disk` | uso por volumen, gráfico de lectura/escritura, actividad por disco, procesos por I/O (solo los propios) |
+| `network` | `sys-panel.py network` | gráfico de bajada/subida en Kbps/Mbps, volumen desde el arranque y de la sesión, tabla de interfaces (`Tab` cambia la del gráfico) |
+| `temperature` | `sys-panel.py temperature` | CPU/GPU/NVMe con historial, uso/VRAM/potencia de la GPU AMD, todos los sensores hwmon |
+| `clock` | `calendar-popup.py` | calendario mensual estilo Windows 11 (flechas/PgUp/PgDn/rueda cambian de mes, `t` vuelve a hoy) |
+
+El clic del medio en `network` abre `wifi-menu.sh` y el derecho `nmtui`; el clic derecho en el reloj alterna hora/fecha. El código común (ventana, paleta, gráficos de puntos braille, medidores, tablas) vive en `scripts/flyout/`. Los datos salen de `psutil`, `sysfs` (GPU AMD) y `lspci`. La geometría de la barra (`BAR_BOTTOM`, `BAR_RIGHT` en `scripts/flyout/base.py`) está fija a `height 34`, `margin-top 6`, `margin-right 10`: si cambiás esos valores en `config.jsonc`, ajustalos ahí.
+
 ### `install.sh` — Instalador de symlinks
 
 Crea enlaces simbólicos desde el home hacia el repo de dotfiles.
