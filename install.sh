@@ -77,6 +77,16 @@ link .claude/statusline.sh
 chmod +x "$HOME/.claude/statusline.sh"
 link .claude/settings.json
 
+# ── pi coding agent ──
+# Only the two portable files: settings.json (installed packages, default model,
+# theme) and mcp.json (MCP servers). Pi writes through these symlinks, so config
+# changes made inside Pi land in the repo.
+# Credentials are NOT versioned: after install.sh run `pi` once and authenticate
+# (Notion needs its own OAuth via the pi-notion package, which writes
+# ~/.pi/agent/notion-mcp-auth.json).
+link .pi/agent/settings.json
+link .pi/agent/mcp.json
+
 link .zshrc
 
 # ── wallpapers ──

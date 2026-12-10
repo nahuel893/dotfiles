@@ -4,3 +4,12 @@
 
 # Auto-generated skill registry (machine-local absolute paths)
 .atl/
+
+# Pi: only settings.json and mcp.json are versioned (see install.sh).
+# Everything else under ~/.pi holds credentials (auth.json,
+# notion-mcp-auth.json) or machine-local state (sessions/, caches, npm/).
+.pi/*
+!.pi/agent/
+.pi/agent/*
+!.pi/agent/settings.json
+!.pi/agent/mcp.json
