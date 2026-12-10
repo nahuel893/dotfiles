@@ -1,23 +1,41 @@
 #!/usr/bin/env bash
 # Crea symlinks de los dotfiles a ~/.config
-#   bash install.sh            desktop (default)
-#   bash install.sh --server   same links, but ~/.claude/settings.json points to
-#                              .claude/settings.server.json (no gentle-ai, engram
-#                              or claude-dock hooks; only codegraph)
+#   bash install.sh             reuse the last mode chosen on this machine
+#                               (desktop if none was ever chosen)
+#   bash install.sh --server    same links, but ~/.claude/settings.json points to
+#                               .claude/settings.server.json (no gentle-ai, engram
+#                               or claude-dock hooks; only codegraph)
+#   bash install.sh --desktop   back to the desktop Claude settings
+# --server and --desktop are remembered in ~/.config/dotfiles/mode, so callers
+# that run a plain `install.sh` (dev-tools, debian-post-install.sh) keep them.
 set -euo pipefail
 
-MODE=desktop
+MODE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/mode"
+MODE=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --server) MODE=server ;;
+        --desktop) MODE=desktop ;;
         -h|--help)
-            echo "Usage: bash install.sh [--server]"
-            echo "  --server  link .claude/settings.server.json as ~/.claude/settings.json"
+            echo "Usage: bash install.sh [--server | --desktop]"
+            echo "  --server   link .claude/settings.server.json as ~/.claude/settings.json"
+            echo "  --desktop  link the desktop .claude/settings.json (the default)"
+            echo "  The chosen mode is saved in $MODE_FILE and reused by later plain runs."
             exit 0 ;;
-        *) echo "[x] Unknown option: $1 (use --server or --help)" >&2; exit 1 ;;
+        *) echo "[x] Unknown option: $1 (use --server, --desktop or --help)" >&2; exit 1 ;;
     esac
     shift
 done
+
+if [ -n "$MODE" ]; then
+    mkdir -p "$(dirname "$MODE_FILE")"
+    echo "$MODE" > "$MODE_FILE"
+elif [ -f "$MODE_FILE" ] && [ "$(cat "$MODE_FILE")" = server ]; then
+    MODE=server
+    echo "[i] Using the saved server mode ($MODE_FILE); pass --desktop to switch back."
+else
+    MODE=desktop
+fi
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 

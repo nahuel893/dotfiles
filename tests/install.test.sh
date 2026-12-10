@@ -32,6 +32,30 @@ check "server links the server Claude settings" "$REPO/.claude/settings.server.j
 check "server still links .zshrc" "$REPO/.zshrc" "$(readlink "$H/.zshrc")"
 check "server still links the statusline" "$REPO/.claude/statusline.sh" "$(readlink "$H/.claude/statusline.sh")"
 
+# rerun <args...>: runs install.sh again in the same HOME as the last run.
+rerun() {
+    set +e
+    OUT=$(HOME="$H" bash "$REPO/install.sh" "$@" 2>&1)
+    CODE=$?
+    set -e
+}
+
+# The mode chosen with --server sticks: a later plain run (e.g. from the
+# dev-tools "Dotfiles" option) must not relink the desktop Claude settings.
+run --server
+rerun
+check "plain rerun after --server exits 0" 0 "$CODE"
+check "plain rerun after --server keeps the server settings" "$REPO/.claude/settings.server.json" "$(readlink "$H/.claude/settings.json")"
+check "plain rerun says which mode it reused" yes "$(grep -q 'server mode' <<<"$OUT" && echo yes || echo no)"
+rerun --desktop
+check "--desktop switches back to the desktop settings" "$REPO/.claude/settings.json" "$(readlink "$H/.claude/settings.json")"
+rerun
+check "plain rerun after --desktop stays desktop" "$REPO/.claude/settings.json" "$(readlink "$H/.claude/settings.json")"
+
+# A plain run on a fresh HOME stays desktop and records nothing.
+run
+check "plain run records no mode" no "$([ -e "$H/.config/dotfiles/mode" ] && echo yes || echo no)"
+
 run --bogus
 check "unknown flag exits 1" 1 "$CODE"
 check "unknown flag is reported" yes "$(grep -q 'Unknown option: --bogus' <<<"$OUT" && echo yes || echo no)"
