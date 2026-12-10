@@ -4,6 +4,11 @@
 # Mirror of arch-post-install.sh, translated to apt. Idempotent.
 # Target: any Debian/Ubuntu-based distro on X11→Wayland with sway.
 #
+# Usage:
+#   ./debian-post-install.sh            full desktop install (sway rice)
+#   ./debian-post-install.sh --server   headless: CLI tools, shell, editor and
+#                                       dotfile links only (for a VPS)
+#
 set -euo pipefail
 
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
@@ -15,6 +20,32 @@ if [ "$EUID" -eq 0 ]; then
     err "Do not run this script as root. Use your normal user."
     exit 1
 fi
+
+usage() {
+    cat <<'EOF'
+Usage: ./debian-post-install.sh [--server]
+
+  (no flag)   Full desktop install: base packages, sway + Wayland, audio,
+              terminals and fonts, GUI apps, shell, AstroNvim, dotfile links
+              and the initial theme.
+  --server    Headless install for a server or VPS: base packages, CLI tools
+              (btop, ripgrep, fd, bat, eza), zsh + oh-my-zsh + starship +
+              oh-my-posh, AstroNvim and dotfile links. Installs no window manager, audio,
+              fonts, GUI apps or NetworkManager, and skips the theme switch.
+  -h, --help  Show this help and exit.
+EOF
+}
+
+MODE=desktop
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --server) MODE=server ;;
+        -h|--help) usage; exit 0 ;;
+        *) err "Unknown option: $1"; usage; exit 1 ;;
+    esac
+    shift
+done
+is_desktop() { [ "$MODE" = desktop ]; }
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -31,75 +62,84 @@ sudo apt-get upgrade -y
 log "Installing base packages..."
 sudo apt-get install -y \
     build-essential git curl wget vim neovim \
-    unzip p7zip-full jq imagemagick fastfetch \
-    network-manager
+    unzip p7zip-full jq imagemagick fastfetch
+# NetworkManager only on the desktop: on a server it could take over the
+# interfaces the provider configured and cut the connection.
+if is_desktop; then
+    sudo apt-get install -y network-manager
+fi
 
-# ─────────────────────────────────────────────
-# 3. sway + Wayland ecosystem
-# ─────────────────────────────────────────────
-log "Installing sway and the Wayland ecosystem..."
-sudo apt-get install -y \
-    sway swaybg swayidle swaylock xwayland \
-    waybar mako-notifier fuzzel rofi \
-    grim slurp wl-clipboard \
-    xdg-desktop-portal-wlr xdg-desktop-portal-gtk \
-    policykit-1-gnome \
-    brightnessctl playerctl
+if is_desktop; then
+    # ─────────────────────────────────────────────
+    # 3. sway + Wayland ecosystem
+    # ─────────────────────────────────────────────
+    log "Installing sway and the Wayland ecosystem..."
+    sudo apt-get install -y \
+        sway swaybg swayidle swaylock xwayland \
+        waybar mako-notifier fuzzel rofi \
+        grim slurp wl-clipboard \
+        xdg-desktop-portal-wlr xdg-desktop-portal-gtk \
+        policykit-1-gnome \
+        brightnessctl playerctl
 
-# ─────────────────────────────────────────────
-# 3b. Backlight permissions (Fn keys + waybar slider via brightnessctl)
-# Without the udev rule, /sys/class/backlight/*/brightness isn't writable by
-# the 'video' group, so brightnessctl gets PERMISSION DENIED. %k covers any
-# device name (intel_backlight, amdgpu_bl0, ...).
-# ─────────────────────────────────────────────
-log "Setting up backlight permissions..."
-sudo usermod -aG video "$USER" || warn "Could not add $USER to 'video' group."
-echo 'ACTION=="add", SUBSYSTEM=="backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness"' \
-    | sudo tee /etc/udev/rules.d/90-backlight.rules >/dev/null
-sudo udevadm control --reload-rules && sudo udevadm trigger -c add -s backlight || true
-for b in /sys/class/backlight/*/brightness; do
-    [ -e "$b" ] && { sudo chgrp video "$b"; sudo chmod g+w "$b"; }
-done
+    # ─────────────────────────────────────────────
+    # 3b. Backlight permissions (Fn keys + waybar slider via brightnessctl)
+    # Without the udev rule, /sys/class/backlight/*/brightness isn't writable by
+    # the 'video' group, so brightnessctl gets PERMISSION DENIED. %k covers any
+    # device name (intel_backlight, amdgpu_bl0, ...).
+    # ─────────────────────────────────────────────
+    log "Setting up backlight permissions..."
+    sudo usermod -aG video "$USER" || warn "Could not add $USER to 'video' group."
+    echo 'ACTION=="add", SUBSYSTEM=="backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness"' \
+        | sudo tee /etc/udev/rules.d/90-backlight.rules >/dev/null
+    sudo udevadm control --reload-rules && sudo udevadm trigger -c add -s backlight || true
+    for b in /sys/class/backlight/*/brightness; do
+        [ -e "$b" ] && { sudo chgrp video "$b"; sudo chmod g+w "$b"; }
+    done
 
-# ─────────────────────────────────────────────
-# 4. Audio (PipeWire)
-# ─────────────────────────────────────────────
-log "Installing PipeWire and audio components..."
-sudo apt-get install -y \
-    pipewire pipewire-pulse pipewire-audio wireplumber pavucontrol
-systemctl --user enable --now pipewire pipewire-pulse wireplumber 2>/dev/null || true
+    # ─────────────────────────────────────────────
+    # 4. Audio (PipeWire)
+    # ─────────────────────────────────────────────
+    log "Installing PipeWire and audio components..."
+    sudo apt-get install -y \
+        pipewire pipewire-pulse pipewire-audio wireplumber pavucontrol
+    systemctl --user enable --now pipewire pipewire-pulse wireplumber 2>/dev/null || true
 
-# ─────────────────────────────────────────────
-# 5. Terminal + fonts
-# ─────────────────────────────────────────────
-log "Installing terminal and fonts..."
-sudo apt-get install -y \
-    kitty alacritty \
-    fonts-jetbrains-mono fonts-font-awesome \
-    fonts-noto fonts-noto-color-emoji
+    # ─────────────────────────────────────────────
+    # 5. Terminal + fonts
+    # ─────────────────────────────────────────────
+    log "Installing terminal and fonts..."
+    sudo apt-get install -y \
+        kitty alacritty \
+        fonts-jetbrains-mono fonts-font-awesome \
+        fonts-noto fonts-noto-color-emoji
 
-install_nerd_font() {
-    if fc-list 2>/dev/null | grep -qi "IosevkaTerm Nerd"; then
-        warn "IosevkaTerm Nerd Font already installed, skipping."
-        return
-    fi
-    log "Installing IosevkaTerm Nerd Font..."
-    local tmp; tmp="$(mktemp -d)"
-    curl -fL -o "$tmp/IosevkaTerm.zip" \
-        "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/IosevkaTerm.zip"
-    mkdir -p "$HOME/.local/share/fonts/IosevkaTerm"
-    unzip -o "$tmp/IosevkaTerm.zip" -d "$HOME/.local/share/fonts/IosevkaTerm" >/dev/null
-    fc-cache -f >/dev/null
-    rm -rf "$tmp"
-}
-install_nerd_font || warn "Nerd Font download failed (network?). Falling back to JetBrainsMono; continuing."
+    install_nerd_font() {
+        if fc-list 2>/dev/null | grep -qi "IosevkaTerm Nerd"; then
+            warn "IosevkaTerm Nerd Font already installed, skipping."
+            return
+        fi
+        log "Installing IosevkaTerm Nerd Font..."
+        local tmp; tmp="$(mktemp -d)"
+        curl -fL -o "$tmp/IosevkaTerm.zip" \
+            "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/IosevkaTerm.zip"
+        mkdir -p "$HOME/.local/share/fonts/IosevkaTerm"
+        unzip -o "$tmp/IosevkaTerm.zip" -d "$HOME/.local/share/fonts/IosevkaTerm" >/dev/null
+        fc-cache -f >/dev/null
+        rm -rf "$tmp"
+    }
+    install_nerd_font || warn "Nerd Font download failed (network?). Falling back to JetBrainsMono; continuing."
+fi
 
 # ─────────────────────────────────────────────
 # 6. User apps
 # ─────────────────────────────────────────────
 log "Installing applications..."
-sudo apt-get install -y firefox-esr thunar btop ripgrep fd-find bat eza 2>/dev/null \
-    || sudo apt-get install -y firefox-esr thunar btop ripgrep fd-find bat
+if is_desktop; then
+    sudo apt-get install -y firefox-esr thunar
+fi
+sudo apt-get install -y btop ripgrep fd-find bat eza 2>/dev/null \
+    || sudo apt-get install -y btop ripgrep fd-find bat
 
 # ─────────────────────────────────────────────
 # 7. Shell (Zsh + Oh-My-Zsh + Starship)
@@ -186,11 +226,13 @@ fi
 log "Linking dotfiles..."
 bash "$DOTFILES_DIR/install.sh"
 
-# ─────────────────────────────────────────────
-# 10. Apply initial theme + wallpaper
-# ─────────────────────────────────────────────
-log "Applying initial theme (nord)..."
-bash "$DOTFILES_DIR/scripts/theme-switch.sh" nord || warn "theme-switch will run on first sway login."
+if is_desktop; then
+    # ─────────────────────────────────────────────
+    # 10. Apply initial theme + wallpaper
+    # ─────────────────────────────────────────────
+    log "Applying initial theme (nord)..."
+    bash "$DOTFILES_DIR/scripts/theme-switch.sh" nord || warn "theme-switch will run on first sway login."
+fi
 
 # ─────────────────────────────────────────────
 # Summary
@@ -198,6 +240,14 @@ bash "$DOTFILES_DIR/scripts/theme-switch.sh" nord || warn "theme-switch will run
 echo ""
 log "===== Installation complete ====="
 echo ""
+if ! is_desktop; then
+    echo "  Mode           : server (no window manager, audio, fonts or GUI apps)"
+    echo "  Editor         : AstroNvim"
+    echo "  Shell          : zsh + oh-my-zsh + starship + oh-my-posh"
+    echo ""
+    warn "Log out and back in (or run: exec zsh) to start using zsh."
+    exit 0
+fi
 echo "  Window manager : sway (Wayland) + waybar + mako + rofi + swaylock"
 echo "  Themes         : nord · gruvbox · classic · latte · sunset · purplerange · pinksky"
 echo "                   (switch: Mod+x, or theme-switch.sh <name>)"

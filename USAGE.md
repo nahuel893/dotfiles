@@ -25,6 +25,7 @@
 │   └── random-wallpaper.sh          # Wallpaper + colores al inicio
 ├── .zshrc                           # Configuración del shell
 ├── arch-post-install.sh             # Script de instalación completa
+├── debian-post-install.sh           # Instalación Debian (escritorio o --server)
 ├── install.sh                       # Instalador de symlinks
 └── .gitignore
 ```
@@ -140,6 +141,24 @@ matugen image ~/Pictures/wallpapers/alguna-imagen.jpg -m dark
 # 6. Reiniciar
 sudo reboot
 ```
+
+## Instalación en un servidor Debian (VPS)
+
+`debian-post-install.sh --server` instala solo lo que sirve sin escritorio: paquetes base, herramientas de terminal (btop, ripgrep, fd, bat, eza), zsh + Oh-My-Zsh + starship + oh-my-posh, AstroNvim y los symlinks. **No** instala sway, audio, fuentes, apps gráficas ni NetworkManager, y no aplica el tema.
+
+```bash
+# 1. Clonar dotfiles (como tu usuario, no root; las imágenes cloud de Debian no traen git)
+sudo apt install -y git
+git clone https://github.com/nahuel893/dotfiles ~/dotfiles
+
+# 2. Instalar en modo servidor (también crea los symlinks)
+bash ~/dotfiles/debian-post-install.sh --server
+
+# 3. Entrar a zsh
+exec zsh
+```
+
+Los symlinks de sway/hypr/waybar quedan creados igual, pero sin esos programas no hacen nada. Los íconos del prompt los dibuja la Nerd Font de la terminal desde la que te conectás, no hace falta instalarla en el servidor.
 
 ## Sincronizar entre múltiples PCs
 
