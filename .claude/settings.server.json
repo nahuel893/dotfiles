@@ -67,13 +67,20 @@
     "after@better-claude": true,
     "use-haiku@better-claude": true,
     "think-hard@better-claude": true,
-    "token-meter@better-claude": false
+    "token-meter@better-claude": false,
+    "engram@engram": true
   },
   "extraKnownMarketplaces": {
     "better-claude": {
       "source": {
         "source": "github",
         "repo": "midudev/better-claude"
+      }
+    },
+    "engram": {
+      "source": {
+        "source": "github",
+        "repo": "Gentleman-Programming/engram"
       }
     }
   },
