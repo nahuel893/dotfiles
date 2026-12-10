@@ -23,10 +23,14 @@ export CLAUDE_AGENT_TEAMS=1
 source "$HOME/dotfiles/.env"
 
 # Aliases
-alias ls="exa --icons"
-alias ll="exa --icons -la"
-alias la="exa --icons -a"
-alias lt="exa --icons --tree --level=2"
+# eza is the maintained successor of exa (Arch ships exa as a symlink to it;
+# Debian 13 only packages eza). Without it, plain ls stays untouched.
+if command -v eza >/dev/null 2>&1; then
+    alias ls="eza --icons=auto"
+    alias ll="eza --icons=auto -la"
+    alias la="eza --icons=auto -a"
+    alias lt="eza --icons=auto --tree --level=2"
+fi
 alias ..="cd .."
 alias ...="cd ../.."
 alias chss="cd ~/projects/work/chesserp-py-sdk/"
@@ -55,10 +59,18 @@ export QT_QPA_PLATFORM=xcb
 export QT_SCALE_FACTOR=1
 export PATH=~/.npm-global/bin:$PATH
 
+# configs
+export PATH=/home/nh/.opencode/bin:$PATH
 
 
 # opencode
-export PATH=/home/nh/.opencode/bin:$PATH
 
 # Editor for Claude Code (Ctrl+G, transcript v) and everything else
 export EDITOR=nvim VISUAL=nvim
+
+# bun completions
+[ -s "/home/nh/.bun/_bun" ] && source "/home/nh/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"

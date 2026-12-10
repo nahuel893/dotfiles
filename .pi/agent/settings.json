@@ -1,0 +1,46 @@
+{
+  "defaultModel": "gpt-6-luna",
+  "defaultProjectTrust": "always",
+  "defaultProvider": "openai-codex",
+  "defaultThinkingLevel": "medium",
+  "fullscreenExitOutput": "resume-hint",
+  "lastChangelogVersion": "1.0.1",
+  "modelThinkingLevels": {
+    "claude-bridge/claude-fable-5": "high",
+    "claude-bridge/claude-opus-5": "high",
+    "anthropic/claude-fable-5": "high",
+    "anthropic/claude-fable-5-1": "high",
+    "openai-codex/gpt-5.6-terra": "high",
+    "openai-codex/gpt-5.6-sol": "high",
+    "openai-codex/gpt-6-luna": "high",
+    "anthropic/claude-sonnet-5": "high",
+    "antigravity/gemini-3.8-flash": "high",
+    "antigravity/gemini-3.1-pro": "high"
+  },
+  "packages": [
+    "npm:gentle-pi",
+    "npm:gentle-engram",
+    "npm:pi-intercom",
+    "npm:pi-web-access",
+    "npm:pi-lens",
+    "npm:pi-btw",
+    "npm:pi-claude-bridge",
+    "npm:pi-claude-auth",
+    "npm:@feniix/pi-notion",
+    "npm:pi-mcp-adapter",
+    "npm:pi-antigravity"
+  ],
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "theme": "Gentleman-Sexy",
+  "tuiMode": "fullscreen",
+  "hideThinkingBlock": false,
+  "compaction": {
+    "enabled": true
+  },
+  "extensions": [
+    "-builtin:mcp",
+    "-builtin:codemode"
+  ]
+}

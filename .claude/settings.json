@@ -198,10 +198,10 @@
     "use-haiku@better-claude": true,
     "think-hard@better-claude": true,
     "token-meter@better-claude": false,
-    "openskin@extras-claude-code": true,
-    "command-register@extras-claude-code": true,
-    "board@extras-claude-code": true,
-    "summarize@extras-claude-code": true
+    "openskin@refined-claude-code": true,
+    "command-register@refined-claude-code": true,
+    "board@refined-claude-code": true,
+    "summarize@refined-claude-code": true
   },
   "extraKnownMarketplaces": {
     "engram": {
@@ -216,10 +216,10 @@
         "repo": "midudev/better-claude"
       }
     },
-    "extras-claude-code": {
+    "refined-claude-code": {
       "source": {
         "source": "directory",
-        "path": "/home/nh/projects/extras-claude-code"
+        "path": "/home/nh/projects/refined-claude-code"
       }
     }
   },
@@ -235,15 +235,16 @@
     }
   },
   "pluginConfigs": {
-    "openskin@extras-claude-code": {
+    "openskin@refined-claude-code": {
       "options": {
-        "accent": "#c4a7e7",
-        "surface": "#26233a",
-        "toolBar": "#403d52",
-        "error": "#eb6f92",
-        "muted": "#908caa",
-        "command": "#9ccfd8",
-        "background": "#191724"
+        "accent": "#88c0d0",
+        "surface": "#3b4252",
+        "toolBar": "#4c566a",
+        "error": "#bf616a",
+        "muted": "#81a1c1",
+        "command": "#a3be8c",
+        "background": "#2e3440",
+        "panelBackground": "#2E3440"
       }
     }
   },
