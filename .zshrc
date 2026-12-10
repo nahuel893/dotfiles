@@ -62,3 +62,7 @@ export PATH=/home/nh/.opencode/bin:$PATH
 
 # Editor for Claude Code (Ctrl+G, transcript v) and everything else
 export EDITOR=nvim VISUAL=nvim
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/nh/.local/bin:$PATH"
