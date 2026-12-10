@@ -1,11 +1,30 @@
 #!/usr/bin/env bash
 # Crea symlinks de los dotfiles a ~/.config
+#   bash install.sh            desktop (default)
+#   bash install.sh --server   same links, but ~/.claude/settings.json points to
+#                              .claude/settings.server.json (no gentle-ai, engram
+#                              or claude-dock hooks; only codegraph)
 set -euo pipefail
+
+MODE=desktop
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --server) MODE=server ;;
+        -h|--help)
+            echo "Usage: bash install.sh [--server]"
+            echo "  --server  link .claude/settings.server.json as ~/.claude/settings.json"
+            exit 0 ;;
+        *) echo "[x] Unknown option: $1 (use --server or --help)" >&2; exit 1 ;;
+    esac
+    shift
+done
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
 
+# link <path> [repo-path]: links ~/<path> to the repo file <repo-path>
+# (defaults to the same relative path).
 link() {
-    local src="$DOTFILES_DIR/$1"
+    local src="$DOTFILES_DIR/${2:-$1}"
     local dest="$HOME/$1"
     mkdir -p "$(dirname "$dest")"
     if [[ -e "$dest" && ! -L "$dest" ]]; then
@@ -75,7 +94,11 @@ link .config/herdr/config.toml
 # ── claude code status line ──
 link .claude/statusline.sh
 chmod +x "$HOME/.claude/statusline.sh"
-link .claude/settings.json
+if [ "$MODE" = server ]; then
+    link .claude/settings.json .claude/settings.server.json
+else
+    link .claude/settings.json
+fi
 
 # ── pi coding agent ──
 # Only the two portable files: settings.json (installed packages, default model,

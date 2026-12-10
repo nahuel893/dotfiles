@@ -22,7 +22,7 @@ run() {
     local box; box=$(mktemp -d "$SCRATCH/run.XXXX")
     mkdir -p "$box/repo/scripts" "$box/home"
     cp "$REPO/debian-post-install.sh" "$box/repo/"
-    printf '#!/usr/bin/env bash\necho "dotfiles-install.sh" >> "$STUB_LOG"\n' > "$box/repo/install.sh"
+    printf '#!/usr/bin/env bash\necho "dotfiles-install.sh $*" >> "$STUB_LOG"\n' > "$box/repo/install.sh"
     printf '#!/usr/bin/env bash\necho "theme-switch $*" >> "$STUB_LOG"\n' > "$box/repo/scripts/theme-switch.sh"
     : > "$box/log"
     set +e
@@ -54,7 +54,7 @@ check "server changes shell to zsh" yes "$(has '^chsh -s .*zsh$')"
 check "server installs btop, fd and bat" yes "$(has 'apt-get install -y btop .*fd-find bat')"
 check "server installs AstroNvim" yes "$(has 'git clone --depth 1 https://github.com/AstroNvim/template')"
 check "server installs oh-my-posh" yes "$(handled 'curl -s https://ohmyposh.dev/install.sh' 'oh-my-posh already installed')"
-check "server links dotfiles" yes "$(has '^dotfiles-install.sh$')"
+check "server links dotfiles in server mode" yes "$(has '^dotfiles-install.sh --server$')"
 check "server skips sway" no "$(has 'apt-get install -y .*sway')"
 check "server skips audio" no "$(has 'pipewire')"
 check "server skips terminals and fonts" no "$(has 'kitty|fonts-|IosevkaTerm')"
@@ -71,6 +71,7 @@ check "desktop installs sway" yes "$(has 'apt-get install -y .*sway')"
 check "desktop installs audio" yes "$(has 'pipewire')"
 check "desktop installs GUI apps" yes "$(has 'firefox-esr')"
 check "desktop installs network-manager" yes "$(has 'network-manager')"
+check "desktop links dotfiles in desktop mode" yes "$(has '^dotfiles-install.sh $')"
 check "desktop applies theme" yes "$(has '^theme-switch nord$')"
 
 # Bad and help flags.

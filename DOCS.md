@@ -441,6 +441,8 @@ Equivalente de `arch-post-install.sh` con `apt`, para Debian/Ubuntu con sway. Id
 | Escritorio (default) | `bash debian-post-install.sh` | Todo: base, NetworkManager, sway + Wayland, permisos de backlight, PipeWire, kitty/alacritty + fuentes, firefox/thunar, herramientas CLI, shell, AstroNvim, symlinks y tema inicial (nord) |
 | Servidor | `bash debian-post-install.sh --server` | Base, herramientas CLI (btop, ripgrep, fd-find, bat, eza), zsh + Oh-My-Zsh + plugins + starship + oh-my-posh, AstroNvim y symlinks |
 
+En modo servidor, `install.sh` se llama con `--server` y linkea `.claude/settings.server.json` como `~/.claude/settings.json`. Es la config de Claude Code para servidores: sin hooks de gentle-ai ni claude-dock, sin engram (plugin, MCP ni permisos), sin el marketplace local `refined-claude-code` y sin voz. Conserva los plugins oficiales y los de `better-claude`, las reglas `deny` y el hook `codegraph prompt-hook`. Si cambiás algo en `.claude/settings.json` que también sirva en el servidor, copialo a mano en `settings.server.json`.
+
 El modo servidor saltea sway, backlight, audio, terminales gráficas, fuentes, apps gráficas y el cambio de tema. Tampoco instala **NetworkManager**: en un VPS podría tomar las interfaces que configuró el proveedor y cortar la conexión.
 
 `--help` muestra la ayuda. Un flag desconocido termina con error antes de instalar nada.
@@ -449,6 +451,7 @@ El test `tests/debian-post-install.test.sh` corre el script con comandos simulad
 
 ```bash
 bash tests/debian-post-install.test.sh
+bash tests/install.test.sh   # symlinks en un HOME temporal, ambos modos
 ```
 
 ---

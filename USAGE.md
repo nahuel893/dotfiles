@@ -158,6 +158,8 @@ bash ~/dotfiles/debian-post-install.sh --server
 exec zsh
 ```
 
+En modo servidor, `~/.claude/settings.json` apunta a `.claude/settings.server.json`: la config de Claude Code sin los hooks de gentle-ai ni claude-dock y sin engram, que solo deja el hook de codegraph (instalalo con `dev-tools/install.sh --codegraph`). Para linkear solo los symlinks sin instalar nada: `bash ~/dotfiles/install.sh --server`.
+
 Los symlinks de sway/hypr/waybar quedan creados igual, pero sin esos programas no hacen nada. Los íconos del prompt los dibuja la Nerd Font de la terminal desde la que te conectás, no hace falta instalarla en el servidor.
 
 ## Sincronizar entre múltiples PCs

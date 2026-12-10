@@ -224,7 +224,11 @@ fi
 # 9. Symlink dotfiles
 # ─────────────────────────────────────────────
 log "Linking dotfiles..."
-bash "$DOTFILES_DIR/install.sh"
+if is_desktop; then
+    bash "$DOTFILES_DIR/install.sh"
+else
+    bash "$DOTFILES_DIR/install.sh" --server
+fi
 
 if is_desktop; then
     # ─────────────────────────────────────────────
