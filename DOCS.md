@@ -47,6 +47,7 @@ Hardware: Desktop con monitor LG 24GL600F (1920x1080@60Hz) via HDMI.
 │   └── random-wallpaper.sh          # Wallpaper + colores al inicio
 ├── .zshrc                           # Configuración del shell
 ├── arch-post-install.sh             # Script de instalación completa
+├── debian-post-install.sh           # Instalación Debian (escritorio o --server)
 ├── install.sh                       # Instalador de symlinks
 ├── USAGE.md                         # Guía de uso rápido
 ├── DOCS.md                          # Esta documentación
@@ -428,6 +429,30 @@ Script idempotente (se puede correr múltiples veces gracias a `--needed`).
 | 9. Shell | zsh, starship, oh-my-zsh + plugins | Shell moderno + prompt rápido + framework con autosuggestions y syntax highlighting |
 | 10. AUR | yay | Helper para instalar paquetes del AUR. Se compila desde fuente |
 | 11. AstroNvim | ripgrep, lazygit, bottom, nodejs, npm, python, tree-sitter-cli | Dependencias de AstroNvim. Clona el template oficial en `~/.config/nvim` |
+
+---
+
+### `debian-post-install.sh` — Post-instalación de Debian
+
+Equivalente de `arch-post-install.sh` con `apt`, para Debian/Ubuntu con sway. Idempotente. Tiene dos modos:
+
+| Modo | Comando | Qué instala |
+|------|---------|-------------|
+| Escritorio (default) | `bash debian-post-install.sh` | Todo: base, NetworkManager, sway + Wayland, permisos de backlight, PipeWire, kitty/alacritty + fuentes, firefox/thunar, herramientas CLI, shell, AstroNvim, symlinks y tema inicial (nord) |
+| Servidor | `bash debian-post-install.sh --server` | Base, herramientas CLI (btop, ripgrep, fd-find, bat, eza), zsh + Oh-My-Zsh + plugins + starship + oh-my-posh, AstroNvim y symlinks |
+
+En modo servidor, `install.sh` se llama con `--server` y linkea `.claude/settings.server.json` como `~/.claude/settings.json`. Es la config de Claude Code para servidores: sin hooks de gentle-ai ni claude-dock, sin engram (plugin, MCP ni permisos), sin el marketplace local `refined-claude-code` y sin voz. Conserva los plugins oficiales y los de `better-claude`, las reglas `deny` y el hook `codegraph prompt-hook`. Si cambiás algo en `.claude/settings.json` que también sirva en el servidor, copialo a mano en `settings.server.json`.
+
+El modo servidor saltea sway, backlight, audio, terminales gráficas, fuentes, apps gráficas y el cambio de tema. Tampoco instala **NetworkManager**: en un VPS podría tomar las interfaces que configuró el proveedor y cortar la conexión.
+
+`--help` muestra la ayuda. Un flag desconocido termina con error antes de instalar nada.
+
+El test `tests/debian-post-install.test.sh` corre el script con comandos simulados (no instala nada ni usa la red) y verifica qué instala cada modo:
+
+```bash
+bash tests/debian-post-install.test.sh
+bash tests/install.test.sh   # symlinks en un HOME temporal, ambos modos
+```
 
 ---
 
