@@ -445,6 +445,8 @@ En modo servidor, `install.sh` se llama con `--server` y linkea `.claude/setting
 
 Si cambiás algo en `.claude/settings.json` que también sirva en el servidor, copialo a mano en `settings.server.json`.
 
+En los dos modos, `install.sh` linkea `.config/herdr-core/config.toml`, que fija `shell = ["/usr/bin/zsh"]` para las terminales de Herdr Core. Sin eso, Herdr abre la shell con la que arrancó su servidor. En un servidor nuevo esa shell es bash, porque el servidor de Herdr puede arrancar antes de que el post-install cambie la shell a zsh. Si eso ya pasó, después de linkear el archivo hay que reiniciar Herdr con `hc server stop` y `hc server start`.
+
 El modo servidor saltea sway, backlight, audio, terminales gráficas, fuentes, apps gráficas y el cambio de tema. Tampoco instala **NetworkManager**: en un VPS podría tomar las interfaces que configuró el proveedor y cortar la conexión.
 
 `--help` muestra la ayuda. Un flag desconocido termina con error antes de instalar nada.

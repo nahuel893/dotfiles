@@ -25,12 +25,15 @@ run
 check "desktop exits 0" 0 "$CODE"
 check "desktop links the desktop Claude settings" "$REPO/.claude/settings.json" "$(readlink "$H/.claude/settings.json")"
 check "desktop links .zshrc" "$REPO/.zshrc" "$(readlink "$H/.zshrc")"
+check "desktop links the Herdr Core config" "$REPO/.config/herdr-core/config.toml" "$(readlink "$H/.config/herdr-core/config.toml")"
 
 run --server
 check "server exits 0" 0 "$CODE"
 check "server links the server Claude settings" "$REPO/.claude/settings.server.json" "$(readlink "$H/.claude/settings.json")"
 check "server still links .zshrc" "$REPO/.zshrc" "$(readlink "$H/.zshrc")"
 check "server still links the statusline" "$REPO/.claude/statusline.sh" "$(readlink "$H/.claude/statusline.sh")"
+check "server links the Herdr Core config" "$REPO/.config/herdr-core/config.toml" "$(readlink "$H/.config/herdr-core/config.toml")"
+check "Herdr Core terminals open zsh" 'shell = ["/usr/bin/zsh"]' "$(grep '^shell' "$H/.config/herdr-core/config.toml" 2>/dev/null)"
 
 # rerun <args...>: runs install.sh again in the same HOME as the last run.
 rerun() {

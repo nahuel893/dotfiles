@@ -108,6 +108,7 @@ link .config/zellij/config.kdl
 
 # ── herdr ──
 link .config/herdr/config.toml
+link .config/herdr-core/config.toml
 
 # ── claude code status line ──
 link .claude/statusline.sh
