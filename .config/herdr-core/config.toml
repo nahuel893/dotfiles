@@ -1,0 +1,5 @@
+# Herdr Core (hc) settings, linked by install.sh.
+# Open new terminals in zsh. Without this, Herdr uses the SHELL its server
+# started with: on a fresh server that is bash, because the server can start
+# before the post-install script switches the login shell to zsh.
+shell = ["/usr/bin/zsh"]
