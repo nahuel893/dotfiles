@@ -17,6 +17,14 @@ for cmd in sudo apt-get curl git chsh systemctl unzip fc-cache fc-list tar udeva
     chmod +x "$STUBS/$cmd"
 done
 
+# The host's /usr/bin without the tools the script installs, so every run takes
+# the install path no matter what this machine already has.
+SYSBIN="$SCRATCH/sysbin"
+mkdir -p "$SYSBIN"
+for f in /usr/bin/*; do
+    case "${f##*/}" in starship|oh-my-posh) ;; *) ln -s "$f" "$SYSBIN/" ;; esac
+done
+
 # run <mode-args...>: runs a fresh copy of the script, sets OUT, LOG and CODE.
 run() {
     local box; box=$(mktemp -d "$SCRATCH/run.XXXX")
@@ -26,7 +34,7 @@ run() {
     printf '#!/usr/bin/env bash\necho "theme-switch $*" >> "$STUB_LOG"\n' > "$box/repo/scripts/theme-switch.sh"
     : > "$box/log"
     set +e
-    OUT=$(HOME="$box/home" SHELL=/bin/bash STUB_LOG="$box/log" PATH="$STUBS:/usr/bin:/bin" \
+    OUT=$(HOME="$box/home" SHELL=/bin/bash STUB_LOG="$box/log" PATH="$STUBS:$SYSBIN" \
         bash "$box/repo/debian-post-install.sh" "$@" 2>&1)
     CODE=$?
     set -e
@@ -38,9 +46,6 @@ check() { # name expected actual
     if [[ $2 == "$3" ]]; then echo "ok   $1"; else echo "FAIL $1: expected [$2] got [$3]"; fail=1; fi
 }
 has() { grep -qE -- "$1" <<<"$LOG" && echo yes || echo no; }
-# handled <log-regex> <skip-message>: the step installed the tool, or found it
-# already on the host PATH (e.g. /usr/bin/starship) and said so.
-handled() { { grep -qE -- "$1" <<<"$LOG" || grep -qF -- "$2" <<<"$OUT"; } && echo yes || echo no; }
 
 # --server: CLI tools, shell and editor; no desktop.
 run --server
@@ -49,11 +54,11 @@ check "server installs zsh" yes "$(has 'apt-get install -y zsh')"
 check "server installs eza and ripgrep" yes "$(has 'apt-get install -y .*ripgrep.*eza')"
 check "server installs neovim and git" yes "$(has 'apt-get install -y .*git.*neovim')"
 check "server installs oh-my-zsh plugins" yes "$(has 'git clone https://github.com/zsh-users/zsh-autosuggestions')"
-check "server installs starship" yes "$(handled 'curl -sS https://starship.rs/install/install.sh' 'Starship already installed')"
+check "server installs starship from its real URL" yes "$(has '^curl -fsSL https://starship.rs/install.sh$')"
 check "server changes shell to zsh" yes "$(has '^chsh -s .*zsh$')"
 check "server installs btop, fd and bat" yes "$(has 'apt-get install -y btop .*fd-find bat')"
 check "server installs AstroNvim" yes "$(has 'git clone --depth 1 https://github.com/AstroNvim/template')"
-check "server installs oh-my-posh" yes "$(handled 'curl -s https://ohmyposh.dev/install.sh' 'oh-my-posh already installed')"
+check "server installs oh-my-posh, failing on HTTP errors" yes "$(has '^curl -fsSL https://ohmyposh.dev/install.sh$')"
 check "server links dotfiles in server mode" yes "$(has '^dotfiles-install.sh --server$')"
 check "server skips sway" no "$(has 'apt-get install -y .*sway')"
 check "server skips audio" no "$(has 'pipewire')"

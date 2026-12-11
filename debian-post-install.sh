@@ -162,7 +162,7 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 
 if ! command -v starship >/dev/null 2>&1; then
     log "Installing Starship..."
-    curl -sS https://starship.rs/install/install.sh | sh -s -- -y
+    curl -fsSL https://starship.rs/install.sh | sh -s -- -y
 else
     warn "Starship already installed, skipping."
 fi
@@ -180,7 +180,7 @@ if command -v oh-my-posh >/dev/null 2>&1; then
 else
     log "Installing oh-my-posh (official installer)..."
     mkdir -p "$HOME/.local/bin"
-    curl -s https://ohmyposh.dev/install.sh | bash -s -- -d "$HOME/.local/bin" || warn "oh-my-posh install failed; .zshrc falls back to starship."
+    curl -fsSL https://ohmyposh.dev/install.sh | bash -s -- -d "$HOME/.local/bin" || warn "oh-my-posh install failed; .zshrc falls back to starship."
 fi
 
 # ─────────────────────────────────────────────
